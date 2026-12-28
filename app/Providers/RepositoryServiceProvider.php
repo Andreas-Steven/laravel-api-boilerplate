@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Branch\Repository\BranchRepositoryInterface;
+use App\Domain\Customer\Repository\CustomerRepositoryInterface;
 use App\Domain\Employee\Repository\EmployeeRepositoryInterface;
 use App\Domain\EmployeeDivision\Repository\EmployeeDivisionRepositoryInterface;
 use App\Domain\EmployeeGrade\Repository\EmployeeGradeRepositoryInterface;
@@ -12,6 +13,7 @@ use App\Domain\EmployeePosition\Repository\EmployeePositionRepositoryInterface;
 use App\Domain\EmployeeType\Repository\EmployeeTypeRepositoryInterface;
 use App\Infrastructure\Database\MongoDB\MongoDBService;
 use App\Infrastructure\Persistence\Branch\BranchRepository;
+use App\Infrastructure\Persistence\Customer\CustomerRepository;
 use App\Infrastructure\Persistence\Employee\EmployeeRepository;
 use App\Infrastructure\Persistence\EmployeeDivision\EmployeeDivisionRepository;
 use App\Infrastructure\Persistence\EmployeeGrade\EmployeeGradeRepository;
@@ -21,6 +23,8 @@ use App\Infrastructure\Security\CurrentUser;
 use App\Shared\Query\QueryConditionApplier;
 use App\Shared\ValueObject\LockVersionConfig;
 use Illuminate\Support\ServiceProvider;
+
+// [module-generator:imports]
 
 /**
  * Repository Service Provider
@@ -41,6 +45,8 @@ final class RepositoryServiceProvider extends ServiceProvider
         EmployeePositionRepositoryInterface::class => EmployeePositionRepository::class,
         EmployeeTypeRepositoryInterface::class => EmployeeTypeRepository::class,
         EmployeeGradeRepositoryInterface::class => EmployeeGradeRepository::class,
+        CustomerRepositoryInterface::class => CustomerRepository::class,
+        // [module-generator:bindings]
     ];
 
     public function register(): void

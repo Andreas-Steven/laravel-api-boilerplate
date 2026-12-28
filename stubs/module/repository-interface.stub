@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\{{ module }}\Repository;
+
+use App\Domain\{{ module }}\Entity\{{ module }};
+use App\Shared\Dto\PaginatedResult;
+use App\Shared\Dto\SearchCriteria;
+
+interface {{ module }}RepositoryInterface
+{
+    public function getResource(): string;
+
+    public function findById(int $id, ?int $status = null): ?{{ module }};
+
+    public function findByName(string $name, ?int $status = null): ?{{ module }};
+
+    public function existsByName(string $name, ?int $status = null): bool;
+
+    /**
+     * @param  array<int, int>  $ids
+     * @return array<int, {{ module }}>
+     */
+    public function findByIds(array $ids): array;
+
+    public function list(SearchCriteria $criteria): PaginatedResult;
+
+    public function insert({{ module }} $entity): {{ module }};
+
+    public function update({{ module }} $entity): {{ module }};
+
+    public function delete({{ module }} $entity): {{ module }};
+
+    public function restore(int $id): ?{{ module }};
+
+    public function verifyLockVersion(object $entity, ?int $version): void;
+}

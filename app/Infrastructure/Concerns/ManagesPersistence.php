@@ -65,7 +65,7 @@ trait ManagesPersistence
     /**
      * Encode value object/array menjadi JSON string untuk kolom json pgsql.
      */
-    private function encodeJson(mixed $value): string
+    protected function encodeJson(mixed $value): string
     {
         return json_encode($value ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }

@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\V1\Customer\CustomerCreateController;
+use App\Http\Controllers\V1\Customer\CustomerDataController;
+use App\Http\Controllers\V1\Customer\CustomerDeleteController;
+use App\Http\Controllers\V1\Customer\CustomerRestoreController;
+use App\Http\Controllers\V1\Customer\CustomerUpdateController;
+use App\Http\Controllers\V1\Customer\CustomerViewController;
 use App\Http\Controllers\V1\Employee\EmployeeCreateController;
 use App\Http\Controllers\V1\Employee\EmployeeDataController;
 use App\Http\Controllers\V1\Employee\EmployeeDeleteController;
@@ -9,6 +15,8 @@ use App\Http\Controllers\V1\Employee\EmployeeRestoreController;
 use App\Http\Controllers\V1\Employee\EmployeeUpdateController;
 use App\Http\Controllers\V1\Employee\EmployeeViewController;
 use Illuminate\Support\Facades\Route;
+
+// [module-generator:imports]
 
 /*
 |--------------------------------------------------------------------------
@@ -51,4 +59,25 @@ Route::prefix('v1')
         Route::post('/employee/{id}/restore', EmployeeRestoreController::class)
             ->whereNumber('id')
             ->middleware('permission:employee.restore');
+
+        // Customer
+        Route::get('/customer', CustomerDataController::class)
+            ->middleware('permission:customer.index');
+        Route::post('/customer/data', CustomerDataController::class)
+            ->middleware('permission:customer.data');
+        Route::get('/customer/{id}', CustomerViewController::class)
+            ->whereNumber('id')
+            ->middleware('permission:customer.view');
+        Route::post('/customer/create', CustomerCreateController::class)
+            ->middleware('permission:customer.create');
+        Route::put('/customer/{id}', CustomerUpdateController::class)
+            ->whereNumber('id')
+            ->middleware('permission:customer.update');
+        Route::delete('/customer/{id}', CustomerDeleteController::class)
+            ->whereNumber('id')
+            ->middleware('permission:customer.delete');
+        Route::post('/customer/{id}/restore', CustomerRestoreController::class)
+            ->whereNumber('id')
+            ->middleware('permission:customer.restore');
+        // [module-generator:routes]
     });

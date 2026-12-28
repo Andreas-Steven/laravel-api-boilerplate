@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Infrastructure\Persistence\{{ module }};
+
+use App\Domain\{{ module }}\Entity\{{ module }};
+use App\Domain\{{ module }}\Repository\{{ module }}RepositoryInterface;
+use App\Domain\Shared\ValueObject\DetailInfo;
+use App\Domain\Shared\ValueObject\LockVersion;
+use App\Domain\Shared\ValueObject\ResourceStatus;
+use App\Domain\Shared\ValueObject\SyncMdb;
+use App\Infrastructure\Persistence\AbstractPgsqlRepository;
+
+final class {{ module }}Repository extends AbstractPgsqlRepository implements {{ module }}RepositoryInterface
+{
+    public const TABLE_NAME = '{{ snake }}';
+
+    public function getResource(): string
+    {
+        return {{ module }}::RESOURCE;
+    }
+
+    public function findById(int $id, ?int $status = null): ?{{ module }}
+    {
+        /** @var ?{{ module }} */
+        return $this->findEntityById($id, $status);
+    }
+
+    public function findByName(string $name, ?int $status = null): ?{{ module }}
+    {
+        /** @var ?{{ module }} */
+        return $this->findEntityByName($name, $status);
+    }
+
+    /**
+     * @param  array<int, int>  $ids
+     * @return array<int, {{ module }}>
+     */
+    public function findByIds(array $ids): array
+    {
+        return $this->findEntitiesByIds($ids);
+    }
+
+    public function insert({{ module }} $entity): {{ module }}
+    {
+        /** @var {{ module }} */
+        return $this->performInsert($entity);
+    }
+
+    public function update({{ module }} $entity): {{ module }}
+    {
+        /** @var {{ module }} */
+        return $this->performUpdate($entity);
+    }
+
+    public function delete({{ module }} $entity): {{ module }}
+    {
+        /** @var {{ module }} */
+        return $this->performDelete($entity);
+    }
+
+    public function restore(int $id): ?{{ module }}
+    {
+        /** @var ?{{ module }} */
+        return $this->performRestore($id);
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    protected function reconstituteFromRow(array $row): {{ module }}
+    {
+        return {{ module }}::reconstitute(
+            id: (int) $row['id'],
+            name: $row['name'],
+            status: ResourceStatus::from((int) $row['status']),
+            detailInfo: DetailInfo::fromJson(is_string($row['detail_info'] ?? null) ? $row['detail_info'] : null),
+            syncMdb: SyncMdb::fromInt(isset($row[SyncMdb::field()]) && $row[SyncMdb::field()] !== null ? (int) $row[SyncMdb::field()] : null),
+            lockVersion: LockVersion::fromInt((int) $row[LockVersion::field()]),
+        );
+    }
+
+    /**
+     * @param  {{ module }}  $entity
+     * @return array<string, mixed>
+     */
+    protected function mapEntityToTable(object $entity, int $lockVersion): array
+    {
+        return [
+            'name' => $entity->getName(),
+            'status' => $entity->getStatus()->value(),
+            'detail_info' => $this->encodeJson($entity->getDetailInfo()->toArray()),
+            SyncMdb::field() => $entity->getSyncMdbValue(),
+            LockVersion::field() => $lockVersion,
+        ];
+    }
+
+    protected function mdbSchemaClass(): string
+    {
+        return Mdb{{ module }}Schema::class;
+    }
+
+    protected function listColumns(): array
+    {
+        return ['id', 'name', 'status', 'detail_info', 'sync_mdb', 'lock_version'];
+    }
+
+    protected function exactMatchColumns(): array
+    {
+        return ['id', 'status', 'sync_mdb'];
+    }
+
+    protected function ilikeColumns(): array
+    {
+        return ['name'];
+    }
+}

@@ -93,4 +93,17 @@ return [
     'employee-grade.update' => $isKasir,
     'employee-grade.delete' => $isKasir,
     'employee-grade.restore' => $isSuperAdmin,
+
+    // Customer Access Rules
+    'customer.index' => static fn (Actor $actor): bool => true,
+    'customer.data' => [
+        $isSuperAdmin,
+        $isKasir,
+    ],
+    'customer.view' => $isKasir,
+    'customer.create' => $isKasir,
+    'customer.update' => $isKasir,
+    'customer.delete' => $isKasir,
+    'customer.restore' => $isSuperAdmin,
+    // [module-generator:permissions]
 ];

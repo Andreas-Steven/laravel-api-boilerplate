@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\V1\{{ module }};
+
+use App\Application\{{ module }}\{{ module }}ApplicationService;
+use App\Http\Responses\ApiResponseFactory;
+use App\Shared\ValueObject\Message;
+use Illuminate\Http\JsonResponse;
+
+/**
+ * {{ module }} Restore Controller
+ *
+ * POST /v1/{{ kebab }}/{id}/restore — mengembalikan record soft-deleted.
+ */
+final class {{ module }}RestoreController
+{
+    public function __construct(
+        private {{ module }}ApplicationService $applicationService,
+    ) {}
+
+    public function __invoke(int $id): JsonResponse
+    {
+        $response = $this->applicationService->restore(
+            id: $id
+        );
+
+        return ApiResponseFactory::success(
+            data: $response->toArray(),
+            message: Message::create(
+                key: 'resource.restored',
+                params: [
+                    'resource' => $this->applicationService->getResource(),
+                ]
+            ),
+        );
+    }
+}

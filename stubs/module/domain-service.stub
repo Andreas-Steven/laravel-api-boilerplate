@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\{{ module }}\Service;
+
+use App\Domain\{{ module }}\Repository\{{ module }}RepositoryInterface;
+use App\Domain\Shared\Concerns\Service\DomainValidator;
+
+/**
+ * {{ module }} Domain Service
+ *
+ * Tempat aturan bisnis lintas-entitas (permission guard, deletable
+ * check, dst). Trait DomainValidator menyediakan guardPermission()
+ * dan ensureDeletable().
+ */
+final class {{ module }}DomainService
+{
+    use DomainValidator;
+
+    public function __construct(
+        private {{ module }}RepositoryInterface $repository
+    ) {}
+}

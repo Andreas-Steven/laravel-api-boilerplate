@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\V1\{{ module }};
+
+use App\Application\{{ module }}\Command\Create{{ module }}Command;
+use App\Application\{{ module }}\{{ module }}ApplicationService;
+use App\Http\Requests\V1\{{ module }}\Create{{ module }}Request;
+use App\Http\Responses\ApiResponseFactory;
+use App\Shared\ValueObject\Message;
+use Illuminate\Http\JsonResponse;
+
+/**
+ * {{ module }} Create Controller
+ *
+ * POST /v1/{{ kebab }}/create
+ */
+final class {{ module }}CreateController
+{
+    public function __construct(
+        private {{ module }}ApplicationService $applicationService,
+    ) {}
+
+    public function __invoke(Create{{ module }}Request $request): JsonResponse
+    {
+        $validated = $request->validated();
+
+        $command = Create{{ module }}Command::create(
+            name: (string) $validated['name'],
+            status: (int) $validated['status'],
+            detailInfo: null
+        );
+
+        $resource = $this->applicationService->getResource();
+        $response = $this->applicationService->create(command: $command);
+
+        return ApiResponseFactory::success(
+            data: $response->toArray(),
+            message: Message::create(
+                key: 'resource.created',
+                params: [
+                    'resource' => $resource,
+                ]
+            )
+        );
+    }
+}

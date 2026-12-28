@@ -88,3 +88,39 @@ php artisan route:list
 php artisan migrate:fresh --seed
 ```
 
+
+## Module generator — `make:module`
+
+Generate a complete simple module (archetype: `id`, `name`, `status`,
+`detail_info`) across all layers — Domain, Application, Infrastructure,
+Presentation — plus migration, feature test, and automatic wiring:
+
+```bash
+php artisan make:module Customer        # or: composer module-generate Customer
+```
+
+What it produces (~20 files): entity, repository interface, domain service,
+create/update commands, DTO response, application service, repository +
+MongoDB schema, migration, 3 form requests, 6 invokable controllers,
+feature test (16 tests covering auth/RBAC/validation/locking/lifecycle).
+
+Wiring is inserted automatically into three files at marker comments —
+do NOT remove these markers, the generator depends on them:
+
+- `app/Providers/RepositoryServiceProvider.php` —
+  `// [module-generator:imports]` and `// [module-generator:bindings]`
+- `routes/api.php` —
+  `// [module-generator:imports]` and `// [module-generator:routes]`
+- `app/Infrastructure/Security/access-map.php` —
+  `// [module-generator:permissions]`
+
+After generating: `php artisan migrate`, then run the module's test.
+Generated files are pint-clean out of the box (stubs in `stubs/module/`
+are maintained to match pint output byte-for-byte — if you edit a stub,
+re-render and diff against a pint-clean generated file to verify).
+
+Permissions default to the master-data pattern: kasir for CRUD,
+superadmin for restore — adjust `access-map.php` if the module differs.
+
+Complex modules (extra columns, relations, embedding like Employee) are
+NOT in generator scope — write them manually using Employee as reference.
