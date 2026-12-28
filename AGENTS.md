@@ -74,6 +74,24 @@ Key conventions (inherited from the source project — keep them):
 - Access map closures live in `app/Infrastructure/Security/access-map.php`,
   NOT in `config/` (closures break `config:cache`).
 
+## The Example module — reference implementation
+
+`Example` is the ONLY module in this boilerplate — it exists as the living
+reference for building new modules. Beyond the standard fields
+(id, name, status, detail_info) it demonstrates the JSON-column pattern:
+`contact` is a JSON column backed by `AppDomainxampleValueObjectContact`.
+
+Follow that pattern for new JSON columns — never raw `json_decode` arrays
+in entities:
+
+- VO with private constructor + validating `fromArray()` + `toArray()`
+- domain validation errors thrown from inside the VO (translated messages)
+- repository decodes in `reconstituteFromRow()` (via `castToArray`) and
+  encodes in `mapEntityToTable()` (via `encodeJson`)
+- override `listJsonKeys()` so list responses return decoded arrays
+- form request validates shape only (`array`, item types); format rules
+  belong to the VO
+
 ## Verification commands
 
 ```bash
@@ -122,5 +140,5 @@ re-render and diff against a pint-clean generated file to verify).
 Permissions default to the master-data pattern: kasir for CRUD,
 superadmin for restore — adjust `access-map.php` if the module differs.
 
-Complex modules (extra columns, relations, embedding like Employee) are
-NOT in generator scope — write them manually using Employee as reference.
+Complex modules (extra columns, relations, embedding) are
+NOT in generator scope — write them manually using Example as reference.

@@ -46,7 +46,7 @@ trait ManagesPersistence
     /**
      * Encapsulates the messy "double-encoded" JSON logic
      */
-    private function castToArray(mixed $value): array
+    protected function castToArray(mixed $value): array
     {
         if (! is_string($value)) {
             return is_array($value) ? $value : [];

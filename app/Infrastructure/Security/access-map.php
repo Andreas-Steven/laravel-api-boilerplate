@@ -22,88 +22,17 @@ $isAdmin = static fn (Actor $actor): bool => $actor->isAdmin($appCode);
 $isSuperAdmin = static fn (Actor $actor): bool => $actor->isSuperAdmin($appCode);
 
 return [
-    // Employee Access Rules
-    'employee.index' => static fn (Actor $actor): bool => true,
-    'employee.data' => [
-        $isSuperAdmin,
-        $isKasir,
-    ],
-    'employee.view' => $isKasir,
-    'employee.create' => $isKasir,
-    'employee.update' => $isKasir,
-    'employee.delete' => $isKasir,
-    'employee.restore' => $isSuperAdmin,
 
-    // Branch Access Rules
-    'branch.index' => static fn (Actor $actor): bool => true,
-    'branch.data' => [
+    // Example Access Rules
+    'example.index' => static fn (Actor $actor): bool => true,
+    'example.data' => [
         $isSuperAdmin,
         $isKasir,
     ],
-    'branch.view' => $isKasir,
-    'branch.create' => $isKasir,
-    'branch.update' => $isKasir,
-    'branch.delete' => $isKasir,
-    'branch.restore' => $isSuperAdmin,
-
-    // EmployeeDivision Access Rules
-    'employee-division.index' => static fn (Actor $actor): bool => true,
-    'employee-division.data' => [
-        $isSuperAdmin,
-        $isKasir,
-    ],
-    'employee-division.view' => $isKasir,
-    'employee-division.create' => $isKasir,
-    'employee-division.update' => $isKasir,
-    'employee-division.delete' => $isKasir,
-    'employee-division.restore' => $isSuperAdmin,
-
-    // EmployeePosition Access Rules
-    'employee-position.index' => static fn (Actor $actor): bool => true,
-    'employee-position.data' => [
-        $isSuperAdmin,
-        $isKasir,
-    ],
-    'employee-position.view' => $isKasir,
-    'employee-position.create' => $isKasir,
-    'employee-position.update' => $isKasir,
-    'employee-position.delete' => $isKasir,
-    'employee-position.restore' => $isSuperAdmin,
-
-    // EmployeeType Access Rules
-    'employee-type.index' => static fn (Actor $actor): bool => true,
-    'employee-type.data' => [
-        $isSuperAdmin,
-        $isKasir,
-    ],
-    'employee-type.view' => $isKasir,
-    'employee-type.create' => $isKasir,
-    'employee-type.update' => $isKasir,
-    'employee-type.delete' => $isKasir,
-    'employee-type.restore' => $isSuperAdmin,
-
-    // EmployeeGrade Access Rules
-    'employee-grade.index' => static fn (Actor $actor): bool => true,
-    'employee-grade.data' => [
-        $isSuperAdmin,
-        $isKasir,
-    ],
-    'employee-grade.view' => $isKasir,
-    'employee-grade.create' => $isKasir,
-    'employee-grade.update' => $isKasir,
-    'employee-grade.delete' => $isKasir,
-    'employee-grade.restore' => $isSuperAdmin,
-
-    // Customer Access Rules
-    'customer.index' => static fn (Actor $actor): bool => true,
-    'customer.data' => [
-        $isSuperAdmin,
-        $isKasir,
-    ],
-    'customer.view' => $isKasir,
-    'customer.create' => $isKasir,
-    'customer.update' => $isKasir,
-    'customer.delete' => $isKasir,
-    'customer.restore' => $isSuperAdmin,
+    'example.view' => $isKasir,
+    'example.create' => $isKasir,
+    'example.update' => $isKasir,
+    'example.delete' => $isKasir,
+    'example.restore' => $isSuperAdmin,
     // [module-generator:permissions]
 ];
