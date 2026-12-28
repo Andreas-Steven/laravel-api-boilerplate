@@ -4,19 +4,27 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\V1\{{ module }};
 
+use App\Http\Validation\V1\{{ module }}\{{ module }}InputValidator;
 use App\Shared\Enums\RecordStatus;
 use App\Shared\Exception\BadRequestException;
 use App\Shared\Security\InputSanitizer;
+use App\Shared\Validation\ValidationContext;
 use App\Shared\ValueObject\Message;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /**
- * Create {{ module }} Request — whitelist + sanitasi + validasi input create.
+ * Create {{ module }} Request — whitelist + sanitasi input create.
+ * Aturan validasi didelegasikan ke {{ module }}InputValidator.
  */
 final class Create{{ module }}Request extends FormRequest
 {
     private const ALLOWED_KEYS = ['name', 'status', 'sync_mdb'];
+
+    public function __construct(
+        private readonly {{ module }}InputValidator $inputValidator,
+    ) {
+        parent::__construct();
+    }
 
     public function authorize(): bool
     {
@@ -55,19 +63,9 @@ final class Create{{ module }}Request extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name' => [
-                'required',
-                'string',
-                'min:3',
-                'max:255',
-                Rule::unique('{{ snake }}', 'name'),
-            ],
-            'status' => [
-                'required',
-                'integer',
-                Rule::in(RecordStatus::draftOnlyStates()),
-            ],
-        ];
+        return $this->inputValidator->rulesFor(
+            ValidationContext::CREATE,
+            $this->all()
+        );
     }
 }

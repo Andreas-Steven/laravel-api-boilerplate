@@ -54,6 +54,7 @@ final class MakeModuleCommand extends Command
         'request-create.stub' => 'app/Http/Requests/V1/{module}/Create{module}Request.php',
         'request-update.stub' => 'app/Http/Requests/V1/{module}/Update{module}Request.php',
         'request-search.stub' => 'app/Http/Requests/V1/{module}/Search{module}Request.php',
+        'validator.stub' => 'app/Http/Validation/V1/{module}/{module}InputValidator.php',
         'controller-create.stub' => 'app/Http/Controllers/V1/{module}/{module}CreateController.php',
         'controller-update.stub' => 'app/Http/Controllers/V1/{module}/{module}UpdateController.php',
         'controller-view.stub' => 'app/Http/Controllers/V1/{module}/{module}ViewController.php',

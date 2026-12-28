@@ -54,8 +54,8 @@ This project ports the Yii3-API-HR layered DDD architecture to Laravel 13
 (API-only). Structure: `app/Domain` (entities, repository interfaces, domain
 services), `app/Application` (commands, DTOs, application services),
 `app/Infrastructure` (query-builder repositories, MongoDB sync, security),
-`app/Http` (controllers, form requests, middleware), `app/Shared` (exceptions,
-request params, value objects).
+`app/Http` (controllers, form requests, input validators, middleware),
+`app/Shared` (exceptions, request params, value objects).
 
 Key conventions (inherited from the source project — keep them):
 
@@ -79,7 +79,7 @@ Key conventions (inherited from the source project — keep them):
 `Example` is the ONLY module in this boilerplate — it exists as the living
 reference for building new modules. Beyond the standard fields
 (id, name, status, detail_info) it demonstrates the JSON-column pattern:
-`contact` is a JSON column backed by `AppDomainxampleValueObjectContact`.
+`contact` is a JSON column backed by `App\Domain\Example\ValueObject\Contact`.
 
 Follow that pattern for new JSON columns — never raw `json_decode` arrays
 in entities:
@@ -91,6 +91,34 @@ in entities:
 - override `listJsonKeys()` so list responses return decoded arrays
 - form request validates shape only (`array`, item types); format rules
   belong to the VO
+
+## Validation layer — InputValidator per module
+
+Ported from Yii3's `Api/V1/{Module}/Validation` split. Each module has ONE
+input validator at `app/Http/Validation/V1/{Module}/{Module}InputValidator.php`
+containing ALL validation rules for that module, selected by context via
+`match($context)` — the single source of truth:
+
+- `app/Shared/Validation/ValidationContext.php` — context constants
+  (SEARCH/CREATE/UPDATE/DELETE/RESTORE/APPROVE/REJECT; add custom
+  business contexts there as needed — e.g. approve/payment workflows)
+- `app/Shared/Validation/AbstractInputValidator.php` — base class;
+  failures throw `Illuminate\Validation\ValidationException`, so the
+  422 envelope is identical to form request validation
+- Form requests stay thin: whitelist + sanitize only, `rules()` delegates:
+  `return $this->inputValidator->rulesFor(ValidationContext::CREATE, $this->all());`
+- For non-CRUD custom contexts, invoke the validator directly from a
+  controller or application service:
+  `$this->inputValidator->validate(ValidationContext::APPROVE, $data);`
+  (see `tests/Unit/Validation/ExampleInputValidatorTest.php` for proof
+  this works outside the HTTP cycle)
+- Rule mapping from Yii3: `Required/StringValue/Length/In` → native Laravel
+  rules; `UniqueValue` → `Rule::unique()`; conditional `when:` (lock_version)
+  → plain PHP condition in the match arm; `HasNoDependencies` is ported at
+  `app/Shared/Validation/Rules/HasNoDependencies.php`
+- 46 translation keys referenced by inherited shared code (e.g.
+  `user.not_found`) have never been defined — if a response ever shows a
+  raw key, that's why; define the key deliberately, don't assume it exists
 
 ## Verification commands
 
@@ -117,9 +145,10 @@ Presentation — plus migration, feature test, and automatic wiring:
 php artisan make:module Customer        # or: composer module-generate Customer
 ```
 
-What it produces (~20 files): entity, repository interface, domain service,
+What it produces (~21 files): entity, repository interface, domain service,
 create/update commands, DTO response, application service, repository +
-MongoDB schema, migration, 3 form requests, 6 invokable controllers,
+MongoDB schema, migration, input validator (context-based rules), 3 thin
+form requests delegating to it, 6 invokable controllers,
 feature test (16 tests covering auth/RBAC/validation/locking/lifecycle).
 
 Wiring is inserted automatically into three files at marker comments —

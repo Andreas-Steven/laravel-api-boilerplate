@@ -4,17 +4,26 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\V1\Example;
 
+use App\Http\Validation\V1\Example\ExampleInputValidator;
 use App\Shared\Exception\BadRequestException;
+use App\Shared\Validation\ValidationContext;
 use App\Shared\ValueObject\Message;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /**
- * Search Example Request — validasi filter, pagination, sort.
+ * Search Example Request — whitelist filter input search.
+ * Aturan validasi didelegasikan ke ExampleInputValidator (single source
+ * of truth per modul) — file ini hanya urusan HTTP boundary.
  */
 final class SearchExampleRequest extends FormRequest
 {
     private const ALLOWED_FILTER_KEYS = ['id', 'name', 'status', 'sync_mdb'];
+
+    public function __construct(
+        private readonly ExampleInputValidator $inputValidator,
+    ) {
+        parent::__construct();
+    }
 
     public function authorize(): bool
     {
@@ -50,19 +59,9 @@ final class SearchExampleRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'filter.id' => ['sometimes', 'integer'],
-            'filter.name' => ['sometimes', 'string', 'min:1', 'max:100'],
-            'filter.status' => ['sometimes', 'integer'],
-            'filter.sync_mdb' => ['sometimes', 'integer'],
-            'page' => ['sometimes', 'integer', 'min:1'],
-            'page_size' => ['sometimes', 'integer', 'min:1', 'max:200'],
-            'pagination.page' => ['sometimes', 'integer', 'min:1'],
-            'pagination.page_size' => ['sometimes', 'integer', 'min:1', 'max:200'],
-            'sort.by' => ['sometimes', 'string'],
-            'sort.dir' => ['sometimes', Rule::in(['asc', 'desc'])],
-            'sort_by' => ['sometimes', 'string'],
-            'sort_dir' => ['sometimes', Rule::in(['asc', 'desc'])],
-        ];
+        return $this->inputValidator->rulesFor(
+            ValidationContext::SEARCH,
+            $this->all()
+        );
     }
 }
