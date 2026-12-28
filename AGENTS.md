@@ -45,3 +45,46 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+
+---
+
+# Project Notes — DDD API Boilerplate
+
+This project ports the Yii3-API-HR layered DDD architecture to Laravel 13
+(API-only). Structure: `app/Domain` (entities, repository interfaces, domain
+services), `app/Application` (commands, DTOs, application services),
+`app/Infrastructure` (query-builder repositories, MongoDB sync, security),
+`app/Http` (controllers, form requests, middleware), `app/Shared` (exceptions,
+request params, value objects).
+
+Key conventions (inherited from the source project — keep them):
+
+- Repository interfaces use `$entity` as the param name for insert/update/delete.
+- All repositories expose `verifyLockVersion(object $entity, ?int $version): void`
+  backed by the `Infrastructure\Concerns\ManagesPersistence` trait.
+- `DetailInfoFactory::build()` throws if uninitialized — always chain
+  create/update/delete/restore before build.
+- Username fallback convention: actor username or `'system'`.
+- Detail-info embedding uses `Entity::toPersistence()` for references.
+- `ResourceStatus` is a state machine — do NOT replace with Laravel `SoftDeletes`.
+- Do NOT use Eloquent models for domain logic; repositories use the query builder.
+- Translation files live in `lang/{locale}/messages/` — the `messages/`
+  subdirectory avoids collision with Laravel's own translation groups
+  (never create `lang/en/validation.php` at top level, it breaks validator messages).
+- Access map closures live in `app/Infrastructure/Security/access-map.php`,
+  NOT in `config/` (closures break `config:cache`).
+
+## Verification commands
+
+```bash
+# Tests (PHPUnit) — uses PostgreSQL test database dev_laravel_boilerplate_test
+./vendor/bin/phpunit
+
+# Code style
+./vendor/bin/pint --test
+
+# Smoke test
+php artisan route:list
+php artisan migrate:fresh --seed
+```
+
