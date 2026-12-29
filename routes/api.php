@@ -8,6 +8,12 @@ use App\Http\Controllers\V1\Example\ExampleDeleteController;
 use App\Http\Controllers\V1\Example\ExampleRestoreController;
 use App\Http\Controllers\V1\Example\ExampleUpdateController;
 use App\Http\Controllers\V1\Example\ExampleViewController;
+use App\Http\Controllers\V1\TestModule\TestModuleCreateController;
+use App\Http\Controllers\V1\TestModule\TestModuleDataController;
+use App\Http\Controllers\V1\TestModule\TestModuleDeleteController;
+use App\Http\Controllers\V1\TestModule\TestModuleRestoreController;
+use App\Http\Controllers\V1\TestModule\TestModuleUpdateController;
+use App\Http\Controllers\V1\TestModule\TestModuleViewController;
 use Illuminate\Support\Facades\Route;
 
 // [module-generator:imports]
@@ -54,5 +60,25 @@ Route::prefix('v1')
         Route::post('/example/{id}/restore', ExampleRestoreController::class)
             ->whereNumber('id')
             ->middleware('permission:example.restore');
+
+        // TestModule
+        Route::get('/test-module', TestModuleDataController::class)
+            ->middleware('permission:test-module.index');
+        Route::post('/test-module/data', TestModuleDataController::class)
+            ->middleware('permission:test-module.data');
+        Route::get('/test-module/{id}', TestModuleViewController::class)
+            ->whereNumber('id')
+            ->middleware('permission:test-module.view');
+        Route::post('/test-module/create', TestModuleCreateController::class)
+            ->middleware('permission:test-module.create');
+        Route::put('/test-module/{id}', TestModuleUpdateController::class)
+            ->whereNumber('id')
+            ->middleware('permission:test-module.update');
+        Route::delete('/test-module/{id}', TestModuleDeleteController::class)
+            ->whereNumber('id')
+            ->middleware('permission:test-module.delete');
+        Route::post('/test-module/{id}/restore', TestModuleRestoreController::class)
+            ->whereNumber('id')
+            ->middleware('permission:test-module.restore');
         // [module-generator:routes]
     });

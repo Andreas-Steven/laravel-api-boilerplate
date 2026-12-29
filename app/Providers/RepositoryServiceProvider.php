@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Example\Repository\ExampleRepositoryInterface;
+use App\Domain\TestModule\Repository\TestModuleRepositoryInterface;
 use App\Infrastructure\Database\MongoDB\MongoDBService;
 use App\Infrastructure\Persistence\Example\ExampleRepository;
+use App\Infrastructure\Persistence\TestModule\TestModuleRepository;
 use App\Infrastructure\Security\CurrentUser;
 use App\Shared\Query\QueryConditionApplier;
 use App\Shared\ValueObject\LockVersionConfig;
@@ -28,6 +30,7 @@ final class RepositoryServiceProvider extends ServiceProvider
      */
     private const REPOSITORIES = [
         ExampleRepositoryInterface::class => ExampleRepository::class,
+        TestModuleRepositoryInterface::class => TestModuleRepository::class,
         // [module-generator:bindings]
     ];
 
