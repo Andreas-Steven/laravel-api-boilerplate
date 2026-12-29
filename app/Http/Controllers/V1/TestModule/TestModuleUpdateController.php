@@ -8,6 +8,7 @@ use App\Application\TestModule\Command\UpdateTestModuleCommand;
 use App\Application\TestModule\TestModuleApplicationService;
 use App\Http\Requests\V1\TestModule\UpdateTestModuleRequest;
 use App\Http\Responses\ApiResponseFactory;
+use App\Shared\Utility\Cast;
 use App\Shared\ValueObject\Message;
 use Illuminate\Http\JsonResponse;
 
@@ -24,15 +25,12 @@ final class TestModuleUpdateController
 
     public function __invoke(UpdateTestModuleRequest $request, int $id): JsonResponse
     {
-        $status = $request->validated('status');
-        $lockVersion = $request->validated('lock_version');
-
         $command = UpdateTestModuleCommand::create(
             id: $id,
             name: $request->validated('name'),
-            status: $status !== null ? (int) $status : null,
+            status: Cast::intOrNull($request->validated('status')),
             detailInfo: null,
-            lockVersion: $lockVersion !== null ? (int) $lockVersion : null,
+            lockVersion: Cast::intOrNull($request->validated('lock_version')),
         );
 
         $resource = $this->applicationService->getResource();

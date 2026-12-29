@@ -6,6 +6,7 @@ namespace App\Http\Controllers\V1\TestModule;
 
 use App\Application\TestModule\TestModuleApplicationService;
 use App\Http\Responses\ApiResponseFactory;
+use App\Shared\Utility\Cast;
 use App\Shared\ValueObject\Message;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,9 +27,7 @@ final class TestModuleDeleteController
     {
         $response = $this->applicationService->delete(
             id: $id,
-            lockVersion: $request->input('lock_version') !== null
-                ? (int) $request->input('lock_version')
-                : null,
+            lockVersion: Cast::intOrNull($request->input('lock_version')),
         );
 
         return ApiResponseFactory::success(
