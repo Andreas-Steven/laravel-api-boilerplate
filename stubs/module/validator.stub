@@ -74,18 +74,62 @@ final class {{ module }}InputValidator extends AbstractInputValidator
                 ],
             ],
             ValidationContext::SEARCH => [
-                'filter.id' => ['sometimes', 'integer'],
-                'filter.name' => ['sometimes', 'string', 'min:1', 'max:100'],
-                'filter.status' => ['sometimes', 'integer'],
-                'filter.sync_mdb' => ['sometimes', 'integer'],
-                'page' => ['sometimes', 'integer', 'min:1'],
-                'page_size' => ['sometimes', 'integer', 'min:1', 'max:200'],
-                'pagination.page' => ['sometimes', 'integer', 'min:1'],
-                'pagination.page_size' => ['sometimes', 'integer', 'min:1', 'max:200'],
-                'sort.by' => ['sometimes', 'string'],
-                'sort.dir' => ['sometimes', Rule::in(['asc', 'desc'])],
-                'sort_by' => ['sometimes', 'string'],
-                'sort_dir' => ['sometimes', Rule::in(['asc', 'desc'])],
+                'filter.id' => [
+                    'sometimes',
+                    'integer',
+                ],
+                'filter.name' => [
+                    'sometimes',
+                    'string',
+                    'min:1',
+                    'max:100',
+                ],
+                'filter.status' => [
+                    'sometimes',
+                    'integer',
+                ],
+                'filter.sync_mdb' => [
+                    'sometimes',
+                    'integer',
+                ],
+                'page' => [
+                    'sometimes',
+                    'integer',
+                    'min:1',
+                ],
+                'page_size' => [
+                    'sometimes',
+                    'integer',
+                    'min:1',
+                    'max:200',
+                ],
+                'pagination.page' => [
+                    'sometimes',
+                    'integer',
+                    'min:1',
+                ],
+                'pagination.page_size' => [
+                    'sometimes',
+                    'integer',
+                    'min:1',
+                    'max:200',
+                ],
+                'sort.by' => [
+                    'sometimes',
+                    'string',
+                ],
+                'sort.dir' => [
+                    'sometimes',
+                    Rule::in(['asc', 'desc']),
+                ],
+                'sort_by' => [
+                    'sometimes',
+                    'string',
+                ],
+                'sort_dir' => [
+                    'sometimes',
+                    Rule::in(['asc', 'desc']),
+                ],
             ],
             default => [],
         };
