@@ -8,6 +8,7 @@ use App\Application\{{ module }}\Command\Update{{ module }}Command;
 use App\Application\{{ module }}\{{ module }}ApplicationService;
 use App\Http\Requests\V1\{{ module }}\Update{{ module }}Request;
 use App\Http\Responses\ApiResponseFactory;
+use App\Shared\Utility\Cast;
 use App\Shared\ValueObject\Message;
 use Illuminate\Http\JsonResponse;
 
@@ -24,14 +25,12 @@ final class {{ module }}UpdateController
 
     public function __invoke(Update{{ module }}Request $request, int $id): JsonResponse
     {
-        $validated = $request->validated();
-
         $command = Update{{ module }}Command::create(
             id: $id,
-            name: $validated['name'] ?? null,
-            status: isset($validated['status']) ? (int) $validated['status'] : null,
+            name: $request->validated('name'),
+            status: Cast::intOrNull($request->validated('status')),
             detailInfo: null,
-            lockVersion: isset($validated['lock_version']) ? (int) $validated['lock_version'] : null,
+            lockVersion: Cast::intOrNull($request->validated('lock_version')),
         );
 
         $resource = $this->applicationService->getResource();

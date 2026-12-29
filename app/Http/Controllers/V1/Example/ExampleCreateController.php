@@ -24,12 +24,10 @@ final class ExampleCreateController
 
     public function __invoke(CreateExampleRequest $request): JsonResponse
     {
-        $validated = $request->validated();
-
         $command = CreateExampleCommand::create(
-            name: (string) $validated['name'],
-            status: (int) $validated['status'],
-            contact: $validated['contact'] ?? null,
+            name: (string) $request->validated('name'),
+            status: (int) $request->validated('status'),
+            contact: $request->validated('contact'),
             detailInfo: null
         );
 

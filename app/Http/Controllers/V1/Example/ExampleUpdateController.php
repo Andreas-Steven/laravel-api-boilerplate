@@ -8,6 +8,7 @@ use App\Application\Example\Command\UpdateExampleCommand;
 use App\Application\Example\ExampleApplicationService;
 use App\Http\Requests\V1\Example\UpdateExampleRequest;
 use App\Http\Responses\ApiResponseFactory;
+use App\Shared\Utility\Cast;
 use App\Shared\ValueObject\Message;
 use Illuminate\Http\JsonResponse;
 
@@ -24,15 +25,13 @@ final class ExampleUpdateController
 
     public function __invoke(UpdateExampleRequest $request, int $id): JsonResponse
     {
-        $validated = $request->validated();
-
         $command = UpdateExampleCommand::create(
             id: $id,
-            name: $validated['name'] ?? null,
-            status: isset($validated['status']) ? (int) $validated['status'] : null,
-            contact: $validated['contact'] ?? null,
+            name: $request->validated('name'),
+            status: Cast::intOrNull($request->validated('status')),
+            contact: $request->validated('contact'),
             detailInfo: null,
-            lockVersion: isset($validated['lock_version']) ? (int) $validated['lock_version'] : null,
+            lockVersion: Cast::intOrNull($request->validated('lock_version')),
         );
 
         $resource = $this->applicationService->getResource();

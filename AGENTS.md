@@ -73,6 +73,10 @@ Key conventions (inherited from the source project — keep them):
   (never create `lang/en/validation.php` at top level, it breaks validator messages).
 - Access map closures live in `app/Infrastructure/Security/access-map.php`,
   NOT in `config/` (closures break `config:cache`).
+- Controllers read validated input per-key: `$request->validated('name')`.
+  For optional typed fields NEVER cast unconditionally (`(int) null` is 0,
+  silently turning "not sent" into a real value) — use the null-safe
+  `App\Shared\Utility\Cast`: `Cast::intOrNull($request->validated('status'))`.
 
 ## The Example module — reference implementation
 

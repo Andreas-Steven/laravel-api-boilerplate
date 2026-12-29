@@ -24,11 +24,9 @@ final class {{ module }}CreateController
 
     public function __invoke(Create{{ module }}Request $request): JsonResponse
     {
-        $validated = $request->validated();
-
         $command = Create{{ module }}Command::create(
-            name: (string) $validated['name'],
-            status: (int) $validated['status'],
+            name: (string) $request->validated('name'),
+            status: (int) $request->validated('status'),
             detailInfo: null
         );
 
