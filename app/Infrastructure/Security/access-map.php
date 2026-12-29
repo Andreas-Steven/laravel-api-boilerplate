@@ -34,17 +34,5 @@ return [
     'example.update' => $isKasir,
     'example.delete' => $isKasir,
     'example.restore' => $isSuperAdmin,
-
-    // TestModule Access Rules
-    'test-module.index' => static fn (Actor $actor): bool => true,
-    'test-module.data' => [
-        $isSuperAdmin,
-        $isKasir,
-    ],
-    'test-module.view' => $isKasir,
-    'test-module.create' => $isKasir,
-    'test-module.update' => $isKasir,
-    'test-module.delete' => $isKasir,
-    'test-module.restore' => $isSuperAdmin,
     // [module-generator:permissions]
 ];
